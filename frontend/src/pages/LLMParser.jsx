@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import Alert from '../components/common/Alert';
 import { parseText } from '../api/llm';
+import { getProducts } from '../api/products';
+import { recordSale } from '../api/sales';
 
 const exampleTexts = [
   'We sold 50 units of laptop bags at our Mumbai warehouse on January 15, 2025.',
@@ -13,6 +15,7 @@ const LLMParser = () => {
   const [text, setText] = useState('');
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [alert, setAlert] = useState(null);
 
   const handleParse = async (e) => {
@@ -34,6 +37,53 @@ const LLMParser = () => {
     }
   };
 
+  const handleSaveAsSale = async () => {
+    const parsed = result?.parsed;
+    if (!parsed?.quantity) {
+      setAlert({ type: 'error', msg: 'Cannot save: quantity was not detected in the text.' });
+      return;
+    }
+
+    setSaving(true);
+    setAlert(null);
+    try {
+      const productsRes = await getProducts();
+      const products = productsRes.data.data;
+
+      const pName = (parsed.product_name || '').toLowerCase();
+      const matched = products.find(
+        (p) =>
+          p.name.toLowerCase().includes(pName) ||
+          pName.includes(p.name.toLowerCase())
+      );
+
+      if (!matched) {
+        setAlert({
+          type: 'error',
+          msg: `No product matching "${parsed.product_name}" found. Create it in the Products page first.`,
+        });
+        return;
+      }
+
+      await recordSale({
+        product_id: matched.id,
+        quantity: parsed.quantity,
+        sale_date: parsed.sale_date || new Date().toISOString().split('T')[0],
+      });
+
+      setAlert({
+        type: 'success',
+        msg: `Sale saved — ${parsed.quantity} units of "${matched.name}" recorded successfully.`,
+      });
+      setResult(null);
+      setText('');
+    } catch (err) {
+      setAlert({ type: 'error', msg: err.response?.data?.message || 'Failed to save sale.' });
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const confColor = (conf) => {
     if (conf >= 80) return 'text-green-600';
     if (conf >= 50) return 'text-yellow-600';
@@ -49,11 +99,11 @@ const LLMParser = () => {
           <div>
             <h3 className="text-base font-semibold text-gray-900">Text Parser</h3>
             <p className="text-sm text-gray-500 mt-0.5">
-              Paste unstructured text about a sale or inventory event — the parser will extract structured data.
+              Paste unstructured text about a sale — the parser will extract structured data and save it.
             </p>
           </div>
-          <span className="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 border border-gray-200 text-gray-600 text-xs font-semibold rounded-full ml-4">
-            🔍 Regex Parser
+          <span className="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold rounded-full ml-4">
+            🤖 DeepSeek + Fallback
           </span>
         </div>
 
@@ -127,11 +177,29 @@ const LLMParser = () => {
             ))}
           </div>
 
-          <div className="p-3 bg-gray-900 rounded-lg">
+          <div className="p-3 bg-gray-900 rounded-lg mb-4">
             <p className="text-xs text-gray-400 mb-2 font-mono">JSON Output</p>
             <pre className="text-xs text-green-400 font-mono overflow-x-auto">
               {JSON.stringify(result.parsed, null, 2)}
             </pre>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              onClick={handleSaveAsSale}
+              disabled={saving || !result.parsed.quantity}
+              className="btn-primary"
+            >
+              {saving ? (
+                <span className="flex items-center gap-2">
+                  <span className="h-4 w-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                  Saving...
+                </span>
+              ) : '💾 Save as Sale'}
+            </button>
+            {!result.parsed.quantity && (
+              <p className="text-xs text-gray-400">Quantity not detected — cannot save.</p>
+            )}
           </div>
         </div>
       )}

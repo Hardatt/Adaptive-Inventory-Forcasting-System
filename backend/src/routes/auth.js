@@ -12,7 +12,6 @@ router.post('/login', loginRules, validate, login);
 router.post('/logout', authenticate, logout);
 router.get('/profile', authenticate, getProfile);
 
-// ADMIN only
 router.get('/users', authenticate, requireRole('ADMIN'), listUsers);
 router.put('/users/:id/role', authenticate, requireRole('ADMIN'), updateRoleRules, validate, updateUserRole);
 

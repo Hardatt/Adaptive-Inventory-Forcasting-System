@@ -23,7 +23,6 @@ const Login = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
-        {/* Header */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-600 rounded-2xl mb-4 shadow-lg">
             <span className="text-3xl">📦</span>
@@ -32,7 +31,6 @@ const Login = () => {
           <p className="text-gray-500 mt-1">Sign in to your account</p>
         </div>
 
-        {/* Card */}
         <div className="card shadow-lg">
           {error && (
             <div className="mb-4">
@@ -76,7 +74,6 @@ const Login = () => {
           </p>
         </div>
 
-        {/* Demo creds */}
         <div className="mt-4 p-4 bg-white/70 rounded-xl border border-blue-100 text-xs text-gray-500 text-center">
           <p className="font-medium text-gray-700 mb-1">Demo Credentials</p>
           <p>Admin: admin@demo.com / password123</p>

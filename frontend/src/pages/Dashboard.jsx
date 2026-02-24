@@ -49,7 +49,6 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-6">
-      {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard icon="📦" label="Total Products" value={products.length} sub="in catalog" color="blue" />
         <StatCard icon="💰" label="Total Sales" value={summary?.totalQuantitySold || 0} sub="units sold" color="green" />
@@ -57,9 +56,7 @@ const Dashboard = () => {
         <StatCard icon="🛒" label="Pending Orders" value={orders.length} sub="awaiting receipt" color="purple" />
       </div>
 
-      {/* Charts + Low Stock */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Forecast Chart */}
         <div className="lg:col-span-2 card">
           <h3 className="text-base font-semibold text-gray-900 mb-4">Forecast vs Stock Level</h3>
           {chartData.length === 0 ? (
@@ -78,7 +75,6 @@ const Dashboard = () => {
           )}
         </div>
 
-        {/* Low Stock Alert */}
         <div className="card">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-base font-semibold text-gray-900">Low Stock Alerts</h3>
@@ -108,7 +104,6 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Pending Orders */}
       <div className="card">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-base font-semibold text-gray-900">Pending Purchase Orders</h3>

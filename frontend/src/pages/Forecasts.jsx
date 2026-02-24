@@ -62,7 +62,6 @@ const Forecasts = () => {
     <div className="space-y-6">
       {alert && <Alert type={alert.type} message={alert.msg} onClose={() => setAlert(null)} />}
 
-      {/* Chart */}
       <div className="card">
         <h3 className="text-base font-semibold text-gray-900 mb-4">Demand Forecast Overview</h3>
         {chartData.length === 0 ? (
@@ -85,7 +84,6 @@ const Forecasts = () => {
         )}
       </div>
 
-      {/* Date Range Filter */}
       <div className="card">
         <h3 className="text-base font-semibold text-gray-900 mb-4">Filter Forecast History</h3>
         <div className="flex gap-3 items-end flex-wrap">
@@ -106,7 +104,6 @@ const Forecasts = () => {
         </div>
       </div>
 
-      {/* Forecast Table */}
       <div className="card">
         <h3 className="text-base font-semibold text-gray-900 mb-4">
           {filtered ? 'Filtered Forecasts' : 'Latest Forecasts by Product'}

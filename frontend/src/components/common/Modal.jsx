@@ -17,12 +17,10 @@ const Modal = ({ isOpen, onClose, title, children, size = 'md' }) => {
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div className="flex min-h-full items-center justify-center p-4">
-        {/* Backdrop */}
         <div
           className="fixed inset-0 bg-black/50 transition-opacity"
           onClick={onClose}
         />
-        {/* Modal */}
         <div className={`relative bg-white rounded-xl shadow-xl w-full ${sizeMap[size]} animate-fade-in`}>
           <div className="flex items-center justify-between p-5 border-b border-gray-100">
             <h2 className="text-lg font-semibold text-gray-900">{title}</h2>

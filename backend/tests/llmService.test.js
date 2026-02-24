@@ -40,7 +40,6 @@ describe('LLM Service - Mock Parser', () => {
   });
 
   test('returns source as fallback_parser when no HF token set', async () => {
-    // In test environment HF_API_TOKEN is not set, so fallback parser is used
     const result = await parseText('Sold 10 units of office chairs at Delhi store on 2025-02-10.');
     expect(['fallback_parser', 'mock_parser'].some((s) => result.source.includes(s) || result.source.startsWith('huggingface'))).toBe(true);
   });

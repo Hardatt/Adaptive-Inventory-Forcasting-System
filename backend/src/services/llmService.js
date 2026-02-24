@@ -1,3 +1,65 @@
+const axios = require('axios');
+
+const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
+const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL || 'deepseek/deepseek-chat';
+
+const buildMessages = (text) => [
+  {
+    role: 'system',
+    content:
+      'You are a data extraction assistant. Extract inventory sale information ' +
+      'from the user text and return ONLY a valid JSON object with no extra text or explanation. ' +
+      'Fields: product_name (string), ' +
+      'category (one of: Electronics, Clothing, Food, Furniture, Tools, Stationery, General), ' +
+      'quantity (integer), sale_date (YYYY-MM-DD string), location (string). ' +
+      'Use null for any field that cannot be found.',
+  },
+  {
+    role: 'user',
+    content: text,
+  },
+];
+
+const callOpenRouter = async (text) => {
+  const response = await axios.post(
+    'https://openrouter.ai/api/v1/chat/completions',
+    {
+      model: OPENROUTER_MODEL,
+      messages: buildMessages(text),
+      max_tokens: 200,
+    },
+    {
+      headers: {
+        Authorization: `Bearer ${OPENROUTER_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      timeout: 30000,
+    }
+  );
+
+  const content = response.data?.choices?.[0]?.message?.content;
+  if (!content) throw new Error('Empty response from model.');
+  console.log(`[LLM] Raw output: "${content.slice(0, 300)}"`);
+  return content.trim();
+};
+
+const extractJSON = (raw) => {
+  const fenced = raw.match(/```(?:json)?\s*(\{[\s\S]*?\})\s*```/);
+  if (fenced) return JSON.parse(fenced[1]);
+
+  const start = raw.indexOf('{');
+  if (start === -1) throw new Error('No JSON in output.');
+
+  let depth = 0, end = -1;
+  for (let i = start; i < raw.length; i++) {
+    if (raw[i] === '{') depth++;
+    else if (raw[i] === '}') { depth--; if (depth === 0) { end = i; break; } }
+  }
+
+  if (end === -1) throw new Error('Unbalanced JSON.');
+  return JSON.parse(raw.slice(start, end + 1));
+};
+
 const normalizeDate = (dateStr) => {
   if (!dateStr || typeof dateStr !== 'string') return null;
   try {
@@ -9,6 +71,24 @@ const normalizeDate = (dateStr) => {
   } catch {
     return null;
   }
+};
+
+const openRouterParse = async (text) => {
+  const raw = await callOpenRouter(text);
+  const parsed = extractJSON(raw);
+
+  const result = {
+    product_name: typeof parsed.product_name === 'string' ? parsed.product_name.trim() || null : null,
+    category:     typeof parsed.category     === 'string' ? parsed.category.trim() : 'General',
+    quantity:     typeof parsed.quantity     === 'number' ? Math.abs(Math.round(parsed.quantity)) : null,
+    sale_date:    normalizeDate(parsed.sale_date),
+    location:     typeof parsed.location     === 'string' ? parsed.location.trim() || null : null,
+  };
+
+  const filled = Object.values(result).filter((v) => v !== null && v !== 'General').length;
+  result.confidence = Math.round((filled / 5) * 100);
+  result.source = `openrouter:${OPENROUTER_MODEL.split('/')[1]}`;
+  return result;
 };
 
 const fallbackParse = (text) => {
@@ -85,6 +165,20 @@ const parseText = async (text) => {
   if (!text || text.trim().length < 3) {
     throw new Error('Input text is too short or empty.');
   }
+
+  if (OPENROUTER_API_KEY && OPENROUTER_API_KEY.length > 8) {
+    try {
+      console.log(`[LLM] Calling OpenRouter — model: ${OPENROUTER_MODEL}`);
+      return await openRouterParse(text);
+    } catch (err) {
+      const httpStatus = err.response?.status;
+      const detail = httpStatus
+        ? `HTTP ${httpStatus}: ${JSON.stringify(err.response?.data)?.slice(0, 200)}`
+        : (err.message || `code=${err.code}`);
+      console.warn(`[LLM] OpenRouter failed (${detail}), using fallback parser.`);
+    }
+  }
+
   return fallbackParse(text);
 };
 

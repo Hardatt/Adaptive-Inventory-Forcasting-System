@@ -54,7 +54,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const logout = useCallback(async () => {
-    try { await logoutUser(); } catch { /* ignore */ }
+    try { await logoutUser(); } catch {}
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setUser(null);

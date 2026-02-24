@@ -1,7 +1,3 @@
-/**
- * Middleware factory: restrict access to specific roles.
- * Usage: requireRole('ADMIN') or requireRole('ADMIN', 'USER')
- */
 const requireRole = (...roles) => {
   return (req, res, next) => {
     if (!req.user) {

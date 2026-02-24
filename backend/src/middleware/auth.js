@@ -1,9 +1,6 @@
 const { verifyToken } = require('../config/jwt');
 const { User } = require('../models');
 
-/**
- * Verifies JWT token and attaches user to request.
- */
 const authenticate = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;

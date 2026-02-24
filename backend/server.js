@@ -8,7 +8,6 @@ const PORT = process.env.PORT || 5000;
 
 const httpServer = http.createServer(app);
 
-// Socket.io for real-time updates
 const io = new Server(httpServer, {
   cors: {
     origin: process.env.CLIENT_URL || 'http://localhost:3000',
@@ -16,7 +15,6 @@ const io = new Server(httpServer, {
   },
 });
 
-// Attach io to app for use in controllers
 app.set('io', io);
 
 io.on('connection', (socket) => {
@@ -37,7 +35,6 @@ async function start() {
     await sequelize.authenticate();
     console.log('[DB] Connection established successfully.');
 
-    // Sync models (use { force: true } only for dev reset)
     await sequelize.sync({ alter: true });
     console.log('[DB] Models synced.');
 

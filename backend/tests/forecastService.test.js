@@ -1,6 +1,3 @@
-// Unit tests for forecast algorithm (without DB dependency)
-// These test the core moving-average logic
-
 const mockSales = [
   { quantity: 10, sale_date: '2025-01-01' },
   { quantity: 20, sale_date: '2025-01-02' },
@@ -19,7 +16,6 @@ const computeMovingAverage = (sales, windowDays) => {
 describe('Forecast Moving Average Algorithm', () => {
   test('correctly computes 7-day moving average', () => {
     const avg = computeMovingAverage(mockSales, 7);
-    // total = 100, /7 = 14.29
     expect(avg).toBeCloseTo(14.29, 1);
   });
 
@@ -30,7 +26,6 @@ describe('Forecast Moving Average Algorithm', () => {
 
   test('configurable window of 14 days', () => {
     const avg = computeMovingAverage(mockSales, 14);
-    // total=100, /14 = 7.14
     expect(avg).toBeCloseTo(7.14, 1);
   });
 

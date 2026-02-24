@@ -13,7 +13,6 @@ import LLMParser from './pages/LLMParser';
 import AdminPanel from './pages/AdminPanel';
 import Loading from './components/common/Loading';
 
-// ─── Protected Route ──────────────────────────────────────────────────────────
 const ProtectedRoute = ({ children, adminOnly = false }) => {
   const { user } = useAuth();
   if (!user) return <Navigate to="/login" replace />;
@@ -21,17 +20,14 @@ const ProtectedRoute = ({ children, adminOnly = false }) => {
   return children;
 };
 
-// ─── App Shell ────────────────────────────────────────────────────────────────
 const AppRoutes = () => {
   const { user } = useAuth();
 
   return (
     <Routes>
-      {/* Public */}
       <Route path="/login" element={user ? <Navigate to="/dashboard" /> : <Login />} />
       <Route path="/register" element={user ? <Navigate to="/dashboard" /> : <Register />} />
 
-      {/* Protected */}
       <Route
         path="/dashboard"
         element={<ProtectedRoute><Layout><Dashboard /></Layout></ProtectedRoute>}
@@ -61,7 +57,6 @@ const AppRoutes = () => {
         element={<ProtectedRoute adminOnly><Layout><AdminPanel /></Layout></ProtectedRoute>}
       />
 
-      {/* Default */}
       <Route path="/" element={<Navigate to="/dashboard" />} />
       <Route path="*" element={<Navigate to="/dashboard" />} />
     </Routes>

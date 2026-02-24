@@ -2,10 +2,8 @@ const { Op } = require('sequelize');
 const { Order, Product } = require('../models');
 const { createError } = require('../middleware/error');
 const { computeForecast } = require('./forecastService');
+const { clearProductCache } = require('./productService');
 
-/**
- * Auto-create purchase orders for products below reorder threshold.
- */
 const autoCreateOrders = async (io) => {
   const lowStockProducts = await Product.findAll({
     where: {
@@ -22,7 +20,6 @@ const autoCreateOrders = async (io) => {
   const orders = [];
 
   for (const product of lowStockProducts) {
-    // Check if a PENDING order already exists for this product
     const pendingOrder = await Order.findOne({
       where: { product_id: product.id, status: 'PENDING' },
     });
@@ -57,9 +54,6 @@ const autoCreateOrders = async (io) => {
   return { message: `Created ${orders.length} purchase order(s).`, orders };
 };
 
-/**
- * Mark an order as received — updates product stock.
- */
 const receiveOrder = async (orderId, io) => {
   const order = await Order.findByPk(orderId, {
     include: [{ model: Product, as: 'product' }],
@@ -70,11 +64,10 @@ const receiveOrder = async (orderId, io) => {
     throw createError(400, `Order is already ${order.status}.`);
   }
 
-  // Update stock
   order.product.current_stock += order.quantity_ordered;
   await order.product.save();
+  clearProductCache();
 
-  // Update order status
   order.status = 'RECEIVED';
   await order.save();
 
@@ -89,9 +82,6 @@ const receiveOrder = async (orderId, io) => {
   return order;
 };
 
-/**
- * Cancel an order.
- */
 const cancelOrder = async (orderId) => {
   const order = await Order.findByPk(orderId);
   if (!order) throw createError(404, 'Order not found.');
@@ -102,9 +92,6 @@ const cancelOrder = async (orderId) => {
   return order;
 };
 
-/**
- * Get all orders with optional status filter.
- */
 const getOrders = async ({ status, productId } = {}) => {
   const where = {};
   if (status) where.status = status;

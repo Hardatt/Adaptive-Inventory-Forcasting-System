@@ -1,13 +1,8 @@
 const { Sale, Product } = require('../models');
 const { createError } = require('../middleware/error');
 const { recalculateForecast } = require('./forecastService');
+const { clearProductCache } = require('./productService');
 
-/**
- * Record a new sale.
- * - Validates stock availability
- * - Deducts from current_stock
- * - Triggers forecast recalculation
- */
 const recordSale = async ({ product_id, quantity, sale_date }, io) => {
   const product = await Product.findByPk(product_id);
   if (!product) throw createError(404, 'Product not found.');
@@ -18,14 +13,12 @@ const recordSale = async ({ product_id, quantity, sale_date }, io) => {
 
   const sale = await Sale.create({ product_id, quantity, sale_date });
 
-  // Deduct stock
   product.current_stock -= quantity;
   await product.save();
+  clearProductCache();
 
-  // Recalculate forecast asynchronously
   const forecast = await recalculateForecast(product_id);
 
-  // Real-time broadcast
   if (io) {
     io.emit('stock_updated', {
       product_id,
@@ -38,9 +31,6 @@ const recordSale = async ({ product_id, quantity, sale_date }, io) => {
   return { sale, forecast, product };
 };
 
-/**
- * Get all sales with optional filters.
- */
 const getSales = async ({ productId, start, end, limit = 100, offset = 0 }) => {
   const { Op } = require('sequelize');
   const where = {};
@@ -64,9 +54,6 @@ const getSales = async ({ productId, start, end, limit = 100, offset = 0 }) => {
   return { total: count, sales: rows };
 };
 
-/**
- * Get sales summary stats.
- */
 const getSalesSummary = async () => {
   const { fn, col } = require('sequelize');
 

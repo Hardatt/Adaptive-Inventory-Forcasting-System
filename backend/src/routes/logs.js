@@ -7,7 +7,6 @@ const { requireRole } = require('../middleware/role');
 
 router.use(authenticate);
 
-// ADMIN only — logs are sensitive
 router.get('/', requireRole('ADMIN'), getLogs);
 
 module.exports = router;

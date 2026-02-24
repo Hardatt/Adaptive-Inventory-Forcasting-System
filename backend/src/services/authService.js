@@ -2,9 +2,6 @@ const { User } = require('../models');
 const { signToken } = require('../config/jwt');
 const { createError } = require('../middleware/error');
 
-/**
- * Register a new user.
- */
 const register = async ({ name, email, password, role }) => {
   const existing = await User.findOne({ where: { email } });
   if (existing) {
@@ -17,9 +14,6 @@ const register = async ({ name, email, password, role }) => {
   return { user, token };
 };
 
-/**
- * Login with email + password.
- */
 const login = async ({ email, password }) => {
   const user = await User.findOne({ where: { email } });
   if (!user) {
@@ -35,25 +29,16 @@ const login = async ({ email, password }) => {
   return { user, token };
 };
 
-/**
- * Get current user profile.
- */
 const getProfile = async (userId) => {
   const user = await User.findByPk(userId);
   if (!user) throw createError(404, 'User not found.');
   return user;
 };
 
-/**
- * List all users (ADMIN only).
- */
 const listUsers = async () => {
   return User.findAll({ order: [['created_at', 'DESC']] });
 };
 
-/**
- * Update user role (ADMIN only).
- */
 const updateUserRole = async (userId, role) => {
   const user = await User.findByPk(userId);
   if (!user) throw createError(404, 'User not found.');

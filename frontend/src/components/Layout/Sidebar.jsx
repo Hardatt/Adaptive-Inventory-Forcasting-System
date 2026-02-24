@@ -19,7 +19,6 @@ const Sidebar = () => {
 
   return (
     <aside className="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-gray-200 flex flex-col">
-      {/* Logo */}
       <div className="flex items-center gap-3 px-5 py-5 border-b border-gray-100">
         <div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center flex-shrink-0">
           <span className="text-white text-lg">📦</span>
@@ -30,7 +29,6 @@ const Sidebar = () => {
         </div>
       </div>
 
-      {/* Navigation */}
       <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
         <p className="px-3 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">Main</p>
         {navItems.map((item) => (
@@ -65,7 +63,6 @@ const Sidebar = () => {
         )}
       </nav>
 
-      {/* User info + Logout */}
       <div className="px-3 py-4 border-t border-gray-100">
         <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-gray-50 mb-2">
           <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">

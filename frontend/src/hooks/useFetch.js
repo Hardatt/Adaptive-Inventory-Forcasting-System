@@ -1,10 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
 
-/**
- * Generic data-fetching hook.
- * @param {Function} fetcher - async function that returns axios response
- * @param {Array} deps - dependencies that trigger refetch
- */
 const useFetch = (fetcher, deps = []) => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);

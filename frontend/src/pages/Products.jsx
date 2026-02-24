@@ -1,10 +1,11 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import Table from '../components/common/Table';
 import Modal from '../components/common/Modal';
 import Alert from '../components/common/Alert';
 import Badge from '../components/common/Badge';
 import { useAuth } from '../context/AuthContext';
 import useFetch from '../hooks/useFetch';
+import { useSocket } from '../hooks/useSocket';
 import { getProducts, createProduct, updateProduct, deleteProduct } from '../api/products';
 
 const emptyForm = { name: '', category: '', current_stock: 0, reorder_threshold: 10, lead_time_days: 7 };
@@ -12,11 +13,30 @@ const emptyForm = { name: '', category: '', current_stock: 0, reorder_threshold:
 const Products = () => {
   const { isAdmin } = useAuth();
   const { data, loading, error: fetchError, refetch } = useFetch(getProducts);
-  const [modal, setModal] = useState(null); // 'create' | 'edit' | null
+  const socket = useSocket();
+  const [products, setProducts] = useState([]);
+  const [modal, setModal] = useState(null);
   const [selected, setSelected] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [alert, setAlert] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (data?.products) setProducts(data.products);
+  }, [data]);
+
+  useEffect(() => {
+    if (!socket) return;
+    const handler = ({ product_id, current_stock, reorder_threshold }) => {
+      setProducts((prev) =>
+        prev.map((p) =>
+          p.id === product_id ? { ...p, current_stock, reorder_threshold } : p
+        )
+      );
+    };
+    socket.on('stock_updated', handler);
+    return () => socket.off('stock_updated', handler);
+  }, [socket]);
 
   const openCreate = () => { setForm(emptyForm); setSelected(null); setModal('create'); };
   const openEdit = (product) => { setForm(product); setSelected(product); setModal('edit'); };
@@ -80,8 +100,6 @@ const Products = () => {
     }] : []),
   ];
 
-  const products = data?.products || [];
-
   return (
     <div className="space-y-4">
       {fetchError && (
@@ -92,9 +110,7 @@ const Products = () => {
       )}
 
       <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-gray-500">{products.length} product{products.length !== 1 ? 's' : ''} found</p>
-        </div>
+        <p className="text-sm text-gray-500">{products.length} product{products.length !== 1 ? 's' : ''} found</p>
         {isAdmin && (
           <button onClick={openCreate} className="btn-primary">+ Add Product</button>
         )}

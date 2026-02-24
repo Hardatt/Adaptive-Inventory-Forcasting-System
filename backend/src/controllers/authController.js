@@ -21,7 +21,6 @@ const login = async (req, res, next) => {
 };
 
 const logout = (_req, res) => {
-  // JWT is stateless — client deletes the token
   res.json({ success: true, message: 'Logged out successfully.' });
 };
 

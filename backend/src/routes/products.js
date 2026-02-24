@@ -16,7 +16,6 @@ router.get('/', getAllProducts);
 router.get('/low-stock', getLowStockProducts);
 router.get('/:id', getProductById);
 
-// ADMIN only
 router.post('/', requireRole('ADMIN'), createProductRules, validate, createProduct);
 router.put('/:id', requireRole('ADMIN'), updateProductRules, validate, updateProduct);
 router.delete('/:id', requireRole('ADMIN'), deleteProduct);

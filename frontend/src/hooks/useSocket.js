@@ -1,13 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 
 let socketInstance = null;
 
-/**
- * Hook: returns socket.io client instance (singleton).
- */
 export const useSocket = () => {
-  const socketRef = useRef(null);
+  const [socket, setSocket] = useState(null);
 
   useEffect(() => {
     if (!socketInstance) {
@@ -16,12 +13,8 @@ export const useSocket = () => {
         autoConnect: true,
       });
     }
-    socketRef.current = socketInstance;
-
-    return () => {
-      // Don't disconnect on unmount — keep singleton
-    };
+    setSocket(socketInstance);
   }, []);
 
-  return socketRef.current;
+  return socket;
 };

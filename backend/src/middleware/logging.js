@@ -1,8 +1,5 @@
 const { Log } = require('../models');
 
-/**
- * Detects event type based on endpoint path.
- */
 const detectEventType = (path) => {
   if (path.includes('/auth')) return 'AUTH';
   if (path.includes('/orders')) return 'ORDER';
@@ -13,14 +10,10 @@ const detectEventType = (path) => {
   return 'SYSTEM';
 };
 
-/**
- * Middleware: logs every request/response to the DB.
- */
 const loggingMiddleware = (req, res, next) => {
   const originalSend = res.send.bind(res);
 
   res.send = function (body) {
-    // Async log — don't block the response
     setImmediate(async () => {
       try {
         await Log.create({
@@ -38,7 +31,6 @@ const loggingMiddleware = (req, res, next) => {
           correlation_id: req.correlationId,
         });
       } catch {
-        // Fail silently — logging errors should not break the app
       }
     });
 
@@ -48,9 +40,6 @@ const loggingMiddleware = (req, res, next) => {
   next();
 };
 
-/**
- * Remove sensitive fields from logged body.
- */
 const sanitizeBody = (body) => {
   const sanitized = { ...body };
   ['password', 'token', 'secret', 'key'].forEach((field) => delete sanitized[field]);

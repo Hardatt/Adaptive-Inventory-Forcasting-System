@@ -45,7 +45,6 @@ const AdminPanel = () => {
     <div className="space-y-6">
       {alert && <Alert type={alert.type} message={alert.msg} onClose={() => setAlert(null)} />}
 
-      {/* Tabs */}
       <div className="flex gap-2 border-b border-gray-200 pb-0">
         {['users', 'logs'].map((tab) => (
           <button
@@ -62,7 +61,6 @@ const AdminPanel = () => {
         ))}
       </div>
 
-      {/* Users Tab */}
       {activeTab === 'users' && (
         <div className="card">
           <h3 className="text-base font-semibold text-gray-900 mb-4">User Management</h3>
@@ -109,7 +107,6 @@ const AdminPanel = () => {
         </div>
       )}
 
-      {/* Logs Tab */}
       {activeTab === 'logs' && (
         <div className="card">
           <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
